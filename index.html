@@ -236,6 +236,9 @@ body { overflow-x: clip; }
   .glossary { padding-block: 36px 40px; }
   .footer { padding-block: 28px 36px; }
 }
+html { scrollbar-gutter: stable; }
+html:has(#explanation[open]) { overflow: hidden; overscroll-behavior: none; }
+#explanation { overflow-y: auto; overscroll-behavior: contain; }
 </style>
   
   
