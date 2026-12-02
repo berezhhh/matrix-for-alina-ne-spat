@@ -838,6 +838,26 @@ const points = [
   id, n, x, y, diameter, role, copy, formula, kind: id === "center" ? "center" : kind,
 }));
 
+function keepShortWords(text) {
+  // A short Russian word and the word that follows share a line.
+  return text.replace(
+    /(?<![\p{L}\p{N}\-‑])(а|и|в|к|о|с|у|но|да|не|ни|по|на|из|от|до|за|об|ко|во|со|без|под|над|для|при|про|или)[ \t]+(?=[«„“"(\[]*[\p{L}\p{N}])/giu,
+    "$1\u00a0",
+  );
+}
+
+const pageText = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+  acceptNode(node) {
+    return node.parentElement.closest("script, style, textarea, code, pre")
+      ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+  },
+});
+while (pageText.nextNode()) {
+  const node = pageText.currentNode;
+  const text = keepShortWords(node.data);
+  if (text !== node.data) node.data = text;
+}
+
 const byId = id => document.getElementById(id);
 const explanations = {
   center: ["Почему в центре 11", [
@@ -885,13 +905,13 @@ let selectedPoint;
 
 function paragraph(copy) {
   const p = document.createElement("p");
-  p.textContent = copy;
+  p.textContent = keepShortWords(copy);
   return p;
 }
 
 function openExplanation(label, title, content) {
-  byId("explanation-label").textContent = label;
-  byId("explanation-title").textContent = title;
+  byId("explanation-label").textContent = keepShortWords(label);
+  byId("explanation-title").textContent = keepShortWords(title);
   dialogBody.replaceChildren(...content);
   dialog.showModal();
   dialog.scrollTop = 0;
@@ -907,7 +927,7 @@ calculation.addEventListener("click", () => {
   const list = document.createElement("ol");
   for (const step of steps) {
     const item = document.createElement("li");
-    item.textContent = step;
+    item.textContent = keepShortWords(step);
     list.append(item);
   }
   openExplanation("Расчёт точки", title, [list]);
@@ -930,11 +950,11 @@ function showPoint(point) {
   selectedPoint = point;
   const name = arc[point.n][0];
   choice.value = point.id;
-  byId("point-role").textContent = point.role;
+  byId("point-role").textContent = keepShortWords(point.role);
   byId("point-number").textContent = point.n;
   byId("point-name").textContent = name;
   byId("point-name").setAttribute("aria-label", `${point.n} · ${name}`);
-  byId("point-text").textContent = point.copy;
+  byId("point-text").textContent = keepShortWords(point.copy);
   const hasCalculation = Boolean(explanations[point.id]);
   byId("point-formula").textContent = hasCalculation ? "" : point.formula;
   calculation.hidden = !hasCalculation;
@@ -968,7 +988,7 @@ for (const point of points) {
   });
   buttons.set(id, button);
   diagram.append(button);
-  choice.add(new Option(label, id));
+  choice.add(new Option(keepShortWords(label), id));
 }
 choice.addEventListener("change", () => showPoint(points.find(point => point.id === choice.value)));
 showPoint(points[0]);
@@ -1063,7 +1083,7 @@ function showAges(decade) {
     cardButton.addEventListener("click", () => openArc(n));
     row.insertCell().textContent = slot.map(formatAge).join("–");
     row.insertCell().append(cardButton);
-    row.insertCell().textContent = arc[n][1];
+    row.insertCell().textContent = keepShortWords(arc[n][1]);
     return row;
   }));
   [...ageChoices.children].forEach((button, index) => {
@@ -1114,7 +1134,7 @@ for (const [n, [name, themes, description]] of Object.entries(arc)) {
   const more = document.createElement("button");
   more.type = "button";
   more.className = "ink-button";
-  more.textContent = "О карте";
+  more.textContent = keepShortWords("О карте");
   more.setAttribute("aria-label", `О карте ${n} · ${name}`);
   more.setAttribute("aria-haspopup", "dialog");
   more.addEventListener("click", () => openArc(n));
